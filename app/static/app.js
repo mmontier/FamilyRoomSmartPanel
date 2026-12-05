@@ -133,7 +133,7 @@ function renderStatus() {
                     `${u.pending ? " pending" : ""}${u.note && !armed ? " noted" : ""}`;
     btn.textContent = armed || (u.note && u.note[0]) || item.button || item.label;
     btn.addEventListener("click", () => doorTap(item));
-    cols[item.kind === "lock" ? "doors" : "garage"].appendChild(btn);
+    cols[item.col || (item.kind === "lock" ? "doors" : "garage")].appendChild(btn);
   }
 }
 
