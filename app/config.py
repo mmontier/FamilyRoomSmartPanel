@@ -63,8 +63,11 @@ METRICS = [
      "extra": ["sensor.tesla_battery_power", "sensor.tesla_backup_reserve", "binary_sensor.tesla_grid_outage"]},
     {"entity": "sensor.totalusage_power_minute_average", "label": "Power", "unit": "kW", "decimals": 1,
      "energy_today": "sensor.totalusage_energy_today"},
-    {"entity": "sensor.family_room_carbon_dioxide", "label": "CO2", "unit": "ppm", "decimals": 0,
+    {"entity": "sensor.family_room_carbon_dioxide", "label": "Family CO2", "unit": "ppm", "decimals": 0,
      "warn": 1000, "alert": 1500},
+    # Sonoff SAWF-08P in the master bedroom (Sonoff LAN in HA), added 2026-12-12 (Mark).
+    {"entity": "sensor.master_bedroom_co2", "label": "Bed CO2", "unit": "ppm", "decimals": 0,
+     "title": "Master bedroom CO2", "warn": 1000, "alert": 1500},
     {"entity": "sensor.family_room_aqi", "label": "AQI", "unit": "", "decimals": 0,
      "warn": 51, "alert": 101},
 ]
