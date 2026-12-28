@@ -85,6 +85,11 @@ by IP and will answer 429 for an hour or so once it has had enough, which is why
 it is the spare and not the primary. Both feeds are delayed ~15 minutes. A failed
 fetch is logged and the last good price stays on screen.
 
+Nasdaq's Akamai front ignores (times out) a request whose `Accept-Encoding`
+lacks `br`, which httpx's default does; that is what froze the footer on
+2026-12-28 while Yahoo was also answering 429. `HEADERS` in `stock.py` sends a
+full browser set, and `httpx[brotli]` is installed so a br reply still decodes.
+
 The price is printed green when it is above the previous day's close and red
 when below (`--ok` / `--alert`, the same pair the metrics use). If a source
 hands back no close to compare against, it stays plain white rather than

@@ -23,10 +23,22 @@ LOG = logging.getLogger(__name__)
 NASDAQ_URL = "https://api.nasdaq.com/api/quote/{symbol}/info"
 YAHOO_URL = "https://{host}/v8/finance/chart/{symbol}"
 YAHOO_HOSTS = ("query1.finance.yahoo.com", "query2.finance.yahoo.com")
-# Both sites answer 401/403/429 to an unbranded client; a plain browser UA is enough.
-HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-                         "(KHTML, like Gecko) Chrome/125.0 Safari/537.36",
-           "Accept": "application/json,text/plain,*/*"}
+# Both sites answer 401/403/429 to an unbranded client. Since 2026-12 Nasdaq's
+# Akamai front also silently drops a request that carries only a UA (curl shows
+# "stream not closed cleanly", httpx an empty error): it wants the headers a
+# browser on www.nasdaq.com would send. The one that matters is Accept-Encoding
+# naming br (httpx's default "gzip, deflate" times out); it still answers gzip,
+# and httpx[brotli] is installed in case it ever picks br.
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                         "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+           "Accept": "application/json, text/plain, */*",
+           "Accept-Language": "en-US,en;q=0.9",
+           "Accept-Encoding": "gzip, deflate, br",
+           "Origin": "https://www.nasdaq.com",
+           "Referer": "https://www.nasdaq.com/",
+           "Sec-Fetch-Site": "same-site",
+           "Sec-Fetch-Mode": "cors",
+           "Sec-Fetch-Dest": "empty"}
 
 
 def _parse_hhmm(value: str) -> dtime:
@@ -151,7 +163,7 @@ class StockClient:
                 except asyncio.CancelledError:
                     raise
                 except Exception as exc:
-                    errors.append(f"{name}: {exc}")
+                    errors.append(f"{name}: {exc!r}" if not str(exc) else f"{name}: {exc}")
                     continue
                 quote["symbol"] = symbol
                 quote["fetched"] = datetime.now(self._tz).isoformat(timespec="seconds")
